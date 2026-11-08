@@ -4,6 +4,11 @@
   "name": "Terraform Position Data API (v1)",
   "version": "$version",
   "environment": "*",
+  "entrypoints": {
+    "fawe:position_data": [
+      "com.terraformersmc.terraform.positiondata.api.PositionDataCodecs"
+    ]
+  },
   "license": "LGPL-3.0-only",
   "icon": "assets/terraform-position-data-api-v1/icon.png",
   "contact": {

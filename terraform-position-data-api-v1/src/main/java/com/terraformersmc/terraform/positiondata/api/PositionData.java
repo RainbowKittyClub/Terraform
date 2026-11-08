@@ -35,11 +35,13 @@ import java.util.function.Predicate;
 public final class PositionData<T> {
 	private final Identifier id;
 	private final Predicate<BlockState> holds;
+	private final Codec<T> valueCodec;
 	private final AttachmentType<Map<Integer, T>> type;
 
 	private PositionData(Identifier id, Codec<T> codec, Predicate<BlockState> holds) {
 		this.id = id;
 		this.holds = holds;
+		this.valueCodec = codec;
 		this.type = AttachmentRegistry.create(id, builder -> builder.persistent(mapCodec(id, codec)));
 	}
 
@@ -58,6 +60,11 @@ public final class PositionData<T> {
 
 	public Identifier id() {
 		return this.id;
+	}
+
+	// One value's strict codec, rather than the chunk map's lenient decoder.
+	Codec<T> valueCodec() {
+		return this.valueCodec;
 	}
 
 	/** Whether a block in this state keeps a value of this kind at its position. */

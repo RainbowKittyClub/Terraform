@@ -20,6 +20,11 @@ public final class PositionDataImpl {
 	private PositionDataImpl() {
 	}
 
+	/** Immutable snapshot of the registered owners, including those added by other modules. */
+	public static List<PositionData<?>> kinds() {
+		return List.of(kinds);
+	}
+
 	public static synchronized void register(PositionData<?> data) {
 		PositionData<?>[] next = Arrays.copyOf(kinds, kinds.length + 1);
 		next[kinds.length] = data;
