@@ -7,7 +7,9 @@ import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.object.boat.RaftModel;
 import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.entity.RaftRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +23,7 @@ public final class TerraformBoatClientHelperImpl {
 
 	private static <T extends Entity> void registerEntityRenderer(EntityType<? extends T> entityType, ModelLayerLocation modelLayer, ModelLayerRegistry.TexturedLayerDefinitionProvider texturedModelDataProvider, EntityRendererProvider<T> entityRendererFactory) {
 		ModelLayerRegistry.registerModelLayer(modelLayer, texturedModelDataProvider);
-		EntityRenderers.register(entityType, entityRendererFactory);
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(entityType), entityRendererFactory);
 	}
 
 	public static void registerModelLayers(Identifier id) {

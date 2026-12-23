@@ -1,5 +1,7 @@
 package com.terraformersmc.terraform.leaves.api.block;
 
+import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -7,7 +9,7 @@ import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FallingParticlesLeavesBlock;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
+
 
 /**
  * This leaves block provides an easy way to implement non-tinted colored leaves with non-tinted colored particles.
@@ -27,7 +29,7 @@ public class ColoredParticleLeavesBlock extends FallingParticlesLeavesBlock {
 	 * @param properties The block properties
 	 */
 	public ColoredParticleLeavesBlock(float leafParticleChance, int blockColor, Properties properties) {
-		super(leafParticleChance, AmbientLeavesBlockSoundPlayer.noAmbientSound(), properties);
+		super(leafParticleChance, Optional.empty(), properties);
 
 		this.leafParticleColor = blockColor;
 	}

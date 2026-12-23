@@ -20,7 +20,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FallingParticlesLeavesBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
+
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -68,7 +68,7 @@ public class ExtendedLeavesBlock extends FallingParticlesLeavesBlock {
 	 * @param properties The block properties
 	 */
 	public ExtendedLeavesBlock(float leafParticleChance, Optional<ParticleOptions> leafParticleOptions, boolean opti, boolean transparent, BlockBehaviour.Properties properties) {
-		super(leafParticleChance, AmbientLeavesBlockSoundPlayer.noAmbientSound(), properties);
+		super(leafParticleChance, Optional.empty(), properties);
 
 		this.leafParticleOptions = leafParticleOptions;
 		this.opti = opti;

@@ -2,6 +2,7 @@ package com.terraformersmc.terraform.wood.mixin;
 
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
+import java.util.Optional;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -9,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @SuppressWarnings("unused")
 public interface AccessorLeavesBlock {
 	@Accessor
-	AmbientLeavesBlockSoundPlayer getAmbientLeavesBlockSoundPlayer();
+	Optional<AmbientLeavesBlockSoundPlayer> getAmbientLeavesBlockSoundPlayer();
 }

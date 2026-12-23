@@ -197,9 +197,11 @@ public class BareSmallLogBlock extends Block implements SimpleWaterloggedBlock {
 		LevelReader level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
+		BlockState placed = defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis())
+				.setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
 
 		if (context.getPlayer() == null) {
-			return fluid.getType().equals(Fluids.WATER) ? this.defaultBlockState().setValue(WATERLOGGED, true) : this.defaultBlockState();
+			return placed;
 		}
 
 		BlockPos upPos = pos.above();
@@ -223,19 +225,18 @@ public class BareSmallLogBlock extends Block implements SimpleWaterloggedBlock {
 		boolean south = this.shouldConnectTo(southState, southState.isFaceSturdy(level, southPos, Direction.NORTH));
 		boolean west = this.shouldConnectTo(westState, westState.isFaceSturdy(level, westPos, Direction.EAST));
 
-		return this.defaultBlockState()
+		return placed
 				.setValue(UP, up)
 				.setValue(DOWN, down)
 				.setValue(NORTH, north)
 				.setValue(EAST, east)
 				.setValue(SOUTH, south)
-				.setValue(WEST, west)
-				.setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+				.setValue(WEST, west);
 	}
 
 	@Override
 	public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override

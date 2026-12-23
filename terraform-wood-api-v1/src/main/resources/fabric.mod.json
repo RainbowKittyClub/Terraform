@@ -6,6 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
+      "com.terraformersmc.terraform.wood.api.polymer.TerraformPolymer"
     ],
     "client": [
     ]
@@ -17,6 +18,12 @@
     "issues": "https://github.com/TerraformersMC/Terraform/issues"
   },
   "depends": {
+    "factorytools": ">=0.12.2-rkc.1",
+    "polymer-core": ">=0.19.1",
+    "polymer-blocks": ">=0.19.1",
+    "polymer-resource-pack-extras": ">=0.19.1",
+    "polymer-virtual-entity": ">=0.19.1",
+    "polymer-sound-patcher": ">=0.19.1",
     "fabric-content-registries-v0": "*",
     "fabric-networking-api-v1": "*",
     "fabric-object-builder-api-v1": "*",
@@ -59,6 +66,7 @@
     }
   },
   "mixins": [
+    {"config": "mixins.main.terraform.polymer.json", "environment": "server"},
     "mixins.main.terraform.boat.json",
     "mixins.main.terraform.leaves.json",
     "mixins.main.terraform.wood.json"

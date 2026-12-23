@@ -1,7 +1,26 @@
 base.archivesName = "terraform-wood-api-v1"
+apply from: rootProject.file('polymer.gradle')
+
+configurations {
+	kalic0reSources { transitive = false }
+}
+
+// Limit the embedded settings client to the same four common packages used by the core mods.
+// Sources come from Maven Local (kalic0re publishes 0.42.0+26.4 there), resolved lazily below.
+def settingsSources = tasks.register('settingsSources', Sync) {
+	from({ configurations.kalic0reSources.collect { zipTree(it) } }) {
+		['command', 'config', 'rule', 'text'].each { include "club/rainbowkitty/kalic0re/common/${it}/**/*.java" }
+		eachFile { path = path.replace('club/rainbowkitty/kalic0re/common', 'com/terraformersmc/terraform/wood/impl/shaded/kalic0re') }
+		filter { it.replace('club.rainbowkitty.kalic0re.common', 'com.terraformersmc.terraform.wood.impl.shaded.kalic0re') }
+	}
+	into layout.buildDirectory.dir('generated/settings')
+}
+sourceSets.main.java.srcDir(settingsSources)
 
 dependencies {
+	kalic0reSources "club.rainbowkitty.kalic0re:kalic0re:${project.kalic0re_version}:sources@jar"
 	api project(":terraform-position-data-api-v1")
+	implementation "me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}"
 	implementation fabricApi.module("fabric-content-registries-v0", project.fabric_version)
 	implementation fabricApi.module("fabric-networking-api-v1", project.fabric_version)
 	implementation fabricApi.module("fabric-object-builder-api-v1", project.fabric_version)

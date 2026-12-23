@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingParticlesLeavesBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -33,6 +34,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import java.util.Optional;
 
 // Rather complex: combine the function of leaves, logs, and cobblestone walls.
 
@@ -84,6 +86,19 @@ public class SmallLogBlock extends BareSmallLogBlock {
 		return stored != null ? stored : this.leaves;
 	}
 
+	// Mining removes the leaves before the log. Sound and speed must match that first layer.
+	@Override
+	protected Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state) {
+		return state.getValue(HAS_LEAVES) ? leaves.defaultBlockState().getSounds() : super.getSounds(state);
+	}
+
+	@Override
+	protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+		return state.getValue(HAS_LEAVES)
+				? leavesAt(level, pos).defaultBlockState().getDestroyProgress(player, level, pos)
+				: super.getDestroyProgress(state, player, level, pos);
+	}
+
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 		if (level.isClientSide() && state.getValue(HAS_LEAVES)) {
@@ -107,7 +122,8 @@ public class SmallLogBlock extends BareSmallLogBlock {
 			// Only some leaves have an ambient sound (vanilla poplar leaves do).
 			if (this.leaves instanceof LeavesBlock) {
 				//noinspection ReferenceToMixin
-				((AccessorLeavesBlock) this.leaves).getAmbientLeavesBlockSoundPlayer().playAmbientLeavesSounds(level, pos, this.leaves, random);
+				((AccessorLeavesBlock) this.leaves).getAmbientLeavesBlockSoundPlayer()
+					.ifPresent(player -> player.playAmbientLeavesSounds(level, pos, this.leaves, random));
 			}
 		}
 	}
@@ -122,8 +138,8 @@ public class SmallLogBlock extends BareSmallLogBlock {
 				held.shrink(1);
 			}
 
-			SoundType sounds = used.defaultBlockState().getSoundType();
-			level.playSound(player, pos, sounds.getPlaceSound(), SoundSource.BLOCKS, (sounds.getVolume() + 1.0F) / 2.0F, sounds.getPitch() * 0.8F);
+			var sounds = used.defaultBlockState().getSounds(level);
+			sounds.placeSound().ifPresent(sound -> level.playSound(player, pos, sound.value(), SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
 
 			BlockState previous = state;
 

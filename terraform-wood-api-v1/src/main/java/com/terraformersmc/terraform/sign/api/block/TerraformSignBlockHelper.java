@@ -1,5 +1,7 @@
 package com.terraformersmc.terraform.sign.api.block;
 
+import com.terraformersmc.terraform.wood.api.polymer.TerraformPolymer;
+import com.terraformersmc.terraform.wood.api.polymer.block.mod.TerraformPolymerBlockHelper;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import net.minecraft.core.Registry;
@@ -51,7 +53,7 @@ public class TerraformSignBlockHelper {
 			throw new IllegalArgumentException("This method only accepts vanilla sign blocks and descendants!");
 		}
 
-		return Registry.register(BuiltInRegistries.BLOCK, key, block);
+		return Registry.register(BuiltInRegistries.BLOCK, key, TerraformPolymer.block(key, block, TerraformPolymerBlockHelper.INSTANCE));
 	}
 
 	/**
@@ -84,6 +86,6 @@ public class TerraformSignBlockHelper {
 	 * @return A registered WoodType ready to be used when creating a sign block
 	 */
 	public static WoodType registerDefaultWoodType(Identifier typeId) {
-		return WOOD_TYPE_CACHE.computeIfAbsent(typeId, id -> WoodTypeBuilder.copyOf(WoodType.OAK).register(id, BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(id)));
+		return WOOD_TYPE_CACHE.computeIfAbsent(typeId, id -> WoodTypeBuilder.copyOf(WoodType.OAK).build(id, BlockSetType.DEFAULT_WOOD));
 	}
 }

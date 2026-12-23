@@ -1,8 +1,10 @@
 package com.terraformersmc.terraform.boat.impl.item;
 
 import com.terraformersmc.terraform.boat.impl.data.TerraformBoatDataImpl;
+import com.terraformersmc.terraform.wood.api.polymer.TerraformPolymer;
+import com.terraformersmc.terraform.wood.api.polymer.entity.PolyBoatEntity;
 import net.minecraft.core.Registry;
-import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -17,8 +19,6 @@ import net.minecraft.world.entity.vehicle.boat.Raft;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.DispenserBlock;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -60,11 +60,12 @@ public final class TerraformBoatItemHelperImpl {
 	private static <T extends AbstractBoat> BoatItem registerBoat(Identifier id, ResourceKey<Item> itemKey, ResourceKey<EntityType<?>> entityTypeKey, Item.Properties properties, Function<Supplier<Item>, EntityType.EntityFactory<T>> factory, BiConsumer<Identifier, EntityType<T>> registry) {
 		DelayedItemSupplier itemSupplier = new DelayedItemSupplier();
 		EntityType<T> entityType = registerEntityType(entityTypeKey, createEntityTypeBuilder(factory.apply(itemSupplier)));
-		BoatItem item = Registry.register(BuiltInRegistries.ITEM, itemKey, new BoatItem(entityType, properties.setId(itemKey)));
+		BoatItem item = Registry.register(BuiltInRegistries.ITEM, itemKey, TerraformPolymer.item(
+				new BoatItem(properties.setId(itemKey).spawns(entityType).dispensed(DispenseBehaviorIds.BOAT))));
 		itemSupplier.set(item);
 
 		registry.accept(id, entityType);
-		registerBoatDispenseItemBehavior(item, entityType);
+		if (TerraformPolymer.SERVER) PolyBoatEntity.register(entityType, entityTypeKey.identifier());
 
 		return item;
 	}
@@ -92,9 +93,6 @@ public final class TerraformBoatItemHelperImpl {
 		}
 	}
 
-	public static void registerBoatDispenseItemBehavior(ItemLike item, EntityType<? extends AbstractBoat> boatEntity) {
-		DispenserBlock.registerBehavior(item, new BoatDispenseItemBehavior(boatEntity));
-	}
 
 
 	private static class DelayedItemSupplier implements Supplier<Item> {

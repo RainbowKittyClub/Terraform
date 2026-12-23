@@ -1,0 +1,19 @@
+// Shared Polymer wiring for the RKC terrain forks and Terraform's wood API.
+// Owned by Terraform: consumers apply '../Terraform/polymer.gradle'.
+// FactoryTools is a sibling fork built locally: build it first, or pass
+// -Pfactorytools_jar=<path> (absolute, or relative to the consuming root).
+def factorytoolsJarProp = project.findProperty('factorytools_jar')
+def factorytoolsJar = factorytoolsJarProp ? rootProject.file(factorytoolsJarProp.toString()) : rootProject.file('../FactoryTools/build/libs/factorytools-0.12.2-rkc.1+26.4.jar')
+if (!factorytoolsJar.isFile()) {
+    throw new GradleException("FactoryTools jar not found at ${factorytoolsJar}; build the sibling FactoryTools fork first or pass -Pfactorytools_jar=<path>")
+}
+repositories {
+    maven { url = uri('https://maven.nucleoid.xyz'); content { includeGroup 'eu.pb4' } }
+}
+dependencies {
+    ['core', 'blocks', 'resource-pack', 'resource-pack-extras', 'virtual-entity', 'sound-patcher'].each { module ->
+        implementation "eu.pb4:polymer-${module}:0.19.1+26.4.1"
+    }
+    implementation files(factorytoolsJar)
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+}
